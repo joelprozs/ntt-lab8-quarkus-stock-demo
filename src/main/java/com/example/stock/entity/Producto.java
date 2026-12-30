@@ -7,6 +7,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+import java.math.BigDecimal;
+
 @Entity
 @Table(name = "producto")
 public class Producto {
@@ -28,5 +30,5 @@ public class Producto {
     public Integer stock;
 
     @Column(name = "precio", nullable = false, precision = 10, scale = 2)
-    public Double precio;
+    public BigDecimal precio;
 }
