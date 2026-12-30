@@ -1,0 +1,191 @@
+{
+  "info": {
+    "name": "Taller 8 - Quarkus Stock Demo",
+    "description": "Colección de validación para RF-01 a RF-05 del microservicio Quarkus + Panache + MySQL.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "sku",
+      "value": "SKU-001",
+      "type": "string"
+    },
+    {
+      "key": "umbral",
+      "value": "10",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "RF-01 - Listar productos",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/productos",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "productos"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Respuesta es un arreglo JSON', function () {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "RF-02 - Consultar stock por SKU",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/productos/{{sku}}/stock",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "productos", "{{sku}}", "stock"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Contiene sku y stock', function () {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.sku).to.eql(pm.collectionVariables.get('sku'));",
+              "  pm.expect(body).to.have.property('stock');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "RF-03 - Productos con stock bajo",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/productos/stock-bajo/{{umbral}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "productos", "stock-bajo", "{{umbral}}"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Todos cumplen stock <= umbral', function () {",
+              "  const umbral = Number(pm.collectionVariables.get('umbral'));",
+              "  const body = pm.response.json();",
+              "  pm.expect(body).to.be.an('array');",
+              "  body.forEach(p => pm.expect(p.stock).to.be.at.most(umbral));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "RF-04 - Productos disponibles",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/productos/disponibles",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "productos", "disponibles"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Todos tienen stock > 0', function () {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body).to.be.an('array');",
+              "  body.forEach(p => pm.expect(p.stock).to.be.greaterThan(0));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "RF-05 - Productos agotados",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/productos/agotados",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "productos", "agotados"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Lista vacía o stock === 0', function () {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body).to.be.an('array');",
+              "  body.forEach(p => pm.expect(p.stock).to.eql(0));",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

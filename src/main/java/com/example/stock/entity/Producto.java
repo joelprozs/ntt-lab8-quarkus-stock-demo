@@ -7,8 +7,26 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-//completar el código para definir la entidad Producto utilizando JPA, con los campos id, sku, nombre, stock y precio
+@Entity
+@Table(name = "producto")
 public class Producto {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    public Long id;
 
+    @Column(name = "sku", nullable = false, unique = true, length = 30)
+    public String sku;
+
+    @Column(name = "nombre", nullable = false, length = 120)
+    public String nombre;
+
+    @Column(name = "descripcion", length = 255)
+    public String descripcion;
+
+    @Column(name = "stock", nullable = false)
+    public Integer stock;
+
+    @Column(name = "precio", nullable = false, precision = 10, scale = 2)
+    public Double precio;
 }
